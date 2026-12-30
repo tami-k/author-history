@@ -1,0 +1,50 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'info.solidsoft.pitest' version '1.19.0'
+}
+
+group = 'com.loblaw'
+version = '0.0.1-SNAPSHOT'
+description = 'author-history'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-restclient'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
+    testImplementation 'org.springframework.boot:spring-boot-starter-restclient-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.wiremock:wiremock-standalone:3.13.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Mutation testing: ./gradlew pitest -> build/reports/pitest/index.html
+pitest {
+    pitestVersion = '1.31.1'
+    junit5PluginVersion = '1.2.3'
+    targetClasses = ['com.loblaw.authorhistory.*']
+    // The bootstrap class only starts Spring; there is no behaviour in it to mutate.
+    excludedClasses = ['com.loblaw.authorhistory.AuthorHistoryApplication']
+    // Mutants must be caught by the focused tests, not only by running the whole application.
+    excludedTestClasses = ['com.loblaw.authorhistory.AuthorHistoryEndToEndTest',
+                           'com.loblaw.authorhistory.GracefulShutdownTest']
+    threads = 4
+    outputFormats = ['HTML', 'XML']
+    timestampedReports = false
+}

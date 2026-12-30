@@ -1,0 +1,7 @@
+# Only what the build needs.
+*
+!gradlew
+!gradle
+!settings.gradle
+!build.gradle
+!src
